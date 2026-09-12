@@ -1,0 +1,21 @@
+course_id,course_name,category,interest_group,difficulty
+C001,Python Basics,Programming,Programming,Beginner
+C002,Advanced Python,Programming,Programming,Advanced
+C003,Data Structures,Computer Science,Programming,Intermediate
+C004,Machine Learning,AI/ML,AI/ML,Intermediate
+C005,Deep Learning,AI/ML,AI/ML,Advanced
+C006,Statistics for Data Science,Data Science,Data Science,Intermediate
+C007,Data Analysis with Pandas,Data Science,Data Science,Beginner
+C008,SQL Fundamentals,Database,Database,Beginner
+C009,Advanced SQL,Database,Database,Advanced
+C010,Natural Language Processing,AI/ML,AI/ML,Advanced
+C011,Computer Vision,AI/ML,AI/ML,Advanced
+C012,FastAPI Development,Programming,Programming,Intermediate
+C013,Git and GitHub,Development Tools,Programming,Beginner
+C014,Cloud Computing Basics,Cloud,Cloud,Beginner
+C015,AWS Fundamentals,Cloud,Cloud,Intermediate
+C016,Data Visualization,Data Science,Data Science,Beginner
+C017,Linear Regression,Machine Learning,AI/ML,Intermediate
+C018,Recommendation Systems,Machine Learning,AI/ML,Advanced
+C019,Python for Data Science,Data Science,Data Science,Intermediate
+C020,MLOps Fundamentals,Machine Learning,AI/ML,Advanced

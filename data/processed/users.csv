@@ -1,0 +1,101 @@
+user_id,age,learning_level,interest
+U001,24,Beginner,Database
+U002,21,Advanced,Data Science
+U003,28,Beginner,Programming
+U004,25,Beginner,Database
+U005,22,Advanced,Programming
+U006,24,Advanced,Programming
+U007,27,Advanced,AI/ML
+U008,20,Beginner,Database
+U009,24,Advanced,Database
+U010,28,Advanced,AI/ML
+U011,28,Beginner,Data Science
+U012,25,Advanced,Programming
+U013,22,Beginner,Cloud
+U014,21,Intermediate,Programming
+U015,25,Advanced,Programming
+U016,25,Intermediate,Data Science
+U017,20,Beginner,Programming
+U018,23,Advanced,AI/ML
+U019,22,Beginner,AI/ML
+U020,19,Intermediate,Database
+U021,25,Beginner,Cloud
+U022,29,Advanced,Programming
+U023,23,Advanced,Programming
+U024,19,Intermediate,Data Science
+U025,29,Beginner,AI/ML
+U026,22,Advanced,Cloud
+U027,18,Intermediate,Database
+U028,29,Advanced,AI/ML
+U029,27,Advanced,Database
+U030,23,Beginner,Data Science
+U031,29,Advanced,Data Science
+U032,26,Beginner,Programming
+U033,18,Advanced,Cloud
+U034,28,Intermediate,Database
+U035,28,Advanced,AI/ML
+U036,27,Beginner,Data Science
+U037,29,Beginner,Programming
+U038,29,Intermediate,Programming
+U039,20,Advanced,Database
+U040,29,Advanced,Data Science
+U041,24,Intermediate,Cloud
+U042,21,Advanced,Data Science
+U043,26,Advanced,Database
+U044,20,Beginner,Database
+U045,22,Advanced,Data Science
+U046,20,Advanced,Database
+U047,24,Intermediate,Data Science
+U048,22,Intermediate,AI/ML
+U049,26,Beginner,Data Science
+U050,24,Advanced,Data Science
+U051,19,Advanced,Database
+U052,21,Advanced,Database
+U053,26,Beginner,Programming
+U054,29,Beginner,Programming
+U055,19,Intermediate,AI/ML
+U056,27,Beginner,Programming
+U057,26,Advanced,Data Science
+U058,27,Advanced,Database
+U059,22,Beginner,Programming
+U060,19,Advanced,Programming
+U061,21,Advanced,AI/ML
+U062,29,Beginner,AI/ML
+U063,29,Beginner,Data Science
+U064,24,Advanced,Database
+U065,29,Advanced,AI/ML
+U066,25,Advanced,Programming
+U067,20,Intermediate,Database
+U068,18,Intermediate,Database
+U069,21,Intermediate,Programming
+U070,19,Beginner,AI/ML
+U071,25,Intermediate,Programming
+U072,21,Beginner,Database
+U073,19,Beginner,Cloud
+U074,23,Intermediate,Cloud
+U075,23,Intermediate,Data Science
+U076,27,Intermediate,Programming
+U077,21,Advanced,Programming
+U078,23,Intermediate,Data Science
+U079,19,Advanced,Data Science
+U080,27,Beginner,Data Science
+U081,29,Advanced,Database
+U082,19,Intermediate,Programming
+U083,27,Beginner,Database
+U084,21,Beginner,Data Science
+U085,25,Beginner,Programming
+U086,24,Advanced,Database
+U087,29,Intermediate,Database
+U088,26,Beginner,Data Science
+U089,25,Beginner,Programming
+U090,22,Beginner,Data Science
+U091,19,Advanced,Programming
+U092,22,Advanced,Cloud
+U093,25,Intermediate,AI/ML
+U094,27,Advanced,AI/ML
+U095,26,Beginner,AI/ML
+U096,29,Intermediate,Data Science
+U097,29,Beginner,Cloud
+U098,29,Beginner,Programming
+U099,26,Advanced,Database
+U100,18,Intermediate,Programming

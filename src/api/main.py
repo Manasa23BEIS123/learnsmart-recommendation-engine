@@ -1,12 +1,12 @@
+
 from pathlib import Path
 
 import pandas as pd
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 
 from src.models.hybrid import HybridRecommendation
 
 
-# Project paths
 BASE_DIR = Path(__file__).resolve().parents[2]
 
 COURSES_PATH = BASE_DIR / "data" / "processed" / "courses.csv"
@@ -14,7 +14,6 @@ INTERACTIONS_PATH = BASE_DIR / "data" / "processed" / "interactions.csv"
 USERS_PATH = BASE_DIR / "data" / "processed" / "users.csv"
 
 
-# Create FastAPI application
 app = FastAPI(
     title="LearnSmart Recommendation API",
     description="Adaptive learning course recommendation engine",
@@ -22,12 +21,9 @@ app = FastAPI(
 )
 
 
-# Load users and courses
 users = pd.read_csv(USERS_PATH)
 courses = pd.read_csv(COURSES_PATH)
 
-
-# Create recommendation model
 model = HybridRecommendation(
     str(COURSES_PATH),
     str(INTERACTIONS_PATH),
@@ -38,7 +34,8 @@ model = HybridRecommendation(
 @app.get("/")
 def root():
     return {
-        "message": "LearnSmart Recommendation API is running"
+        "message": "LearnSmart Recommendation API is running",
+        "status": "healthy"
     }
 
 
@@ -46,33 +43,28 @@ def root():
 def cold_start_recommendations(
     interest: str,
     learning_level: str,
-    top_n: int = 5
+    top_n: int = Query(default=5, ge=1, le=20)
 ):
-    """
-    Generate recommendations for a new student
-    with no previous course history.
-    """
 
-    if top_n < 1:
+    interest = interest.strip()
+    learning_level = learning_level.strip()
+
+    if not interest or not learning_level:
         raise HTTPException(
             status_code=400,
-            detail="top_n must be greater than 0"
+            detail="Interest and learning level cannot be empty"
         )
 
-    # Find courses matching the student's interest
     matching_courses = courses[
-        courses["interest_group"].str.lower()
-        == interest.lower()
+        courses["interest_group"].str.lower() == interest.lower()
     ].copy()
 
-    # If no courses match the interest, return an error
     if matching_courses.empty:
         raise HTTPException(
             status_code=404,
             detail=f"No courses found for interest: {interest}"
         )
 
-    # Prefer courses matching the student's learning level
     level_matches = matching_courses[
         matching_courses["difficulty"].str.lower()
         == learning_level.lower()
@@ -81,7 +73,9 @@ def cold_start_recommendations(
     if not level_matches.empty:
         matching_courses = level_matches
 
-    recommendations = matching_courses.head(top_n)
+    recommendations = matching_courses.drop_duplicates(
+        subset=["course_id"]
+    ).head(top_n)
 
     return {
         "type": "cold-start",
@@ -94,20 +88,15 @@ def cold_start_recommendations(
 
 
 @app.get("/recommend/{user_id}")
-def recommend_courses(user_id: str, top_n: int = 5):
+def recommend_courses(
+    user_id: str,
+    top_n: int = Query(default=5, ge=1, le=20)
+):
 
-    # Check whether the user exists
     if user_id not in users["user_id"].values:
         raise HTTPException(
             status_code=404,
             detail=f"User {user_id} not found"
-        )
-
-    # Validate top_n
-    if top_n < 1:
-        raise HTTPException(
-            status_code=400,
-            detail="top_n must be greater than 0"
         )
 
     recommendations = model.recommend(
@@ -121,7 +110,19 @@ def recommend_courses(user_id: str, top_n: int = 5):
             detail=f"No recommendations found for user {user_id}"
         )
 
+    result = courses[
+        courses["course_id"].isin(recommendations)
+    ].drop_duplicates(subset=["course_id"])
+
+    result["rank"] = result["course_id"].map(
+        {course_id: rank for rank, course_id in enumerate(recommendations, 1)}
+    )
+
+    result = result.sort_values("rank")
+
     return {
         "user_id": user_id,
-        "recommendations": recommendations
+        "recommendations": result[
+            ["course_id", "course_name", "difficulty"]
+        ].to_dict(orient="records")
     }

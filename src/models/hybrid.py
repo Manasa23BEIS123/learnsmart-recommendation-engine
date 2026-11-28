@@ -1,3 +1,4 @@
+
 import pandas as pd
 
 from src.models.collaborative import CollaborativeFiltering
@@ -24,11 +25,12 @@ class HybridRecommendation:
             courses_path
         )
 
-        self.interactions = pd.read_csv(
-            interactions_path
-        )
+        self.interactions = pd.read_csv(interactions_path)
 
     def recommend(self, user_id: str, top_n: int = 5):
+
+        if top_n <= 0:
+            raise ValueError("top_n must be greater than zero")
 
         completed_courses = set(
             self.interactions[
@@ -43,28 +45,21 @@ class HybridRecommendation:
             if course_id not in completed_courses
         ]
 
-        scores = {
-            course_id: 0.0
-            for course_id in candidate_courses
-        }
+        if not candidate_courses:
+            return []
 
-        # --------------------------------------------------
-        # 1. Collaborative Filtering
-        # --------------------------------------------------
+        scores = {course_id: 0.0 for course_id in candidate_courses}
 
+        # Collaborative filtering contribution
         cf_recommendations = self.collaborative.recommend(
-            user_id,
-            top_n=10
+            user_id, top_n=10
         )
 
         for rank, course_id in enumerate(cf_recommendations):
             if course_id in scores:
-                scores[course_id] += 3 * (10 - rank)
+                scores[course_id] += 0.45 * (10 - rank)
 
-        # --------------------------------------------------
-        # 2. Content-Based Filtering
-        # --------------------------------------------------
-
+        # Content-based contribution
         cb_recommendations = self.content_based.recommend(
             user_id,
             self.interactions_path,
@@ -73,23 +68,17 @@ class HybridRecommendation:
 
         for rank, course_id in enumerate(cb_recommendations):
             if course_id in scores:
-                scores[course_id] += 2 * (10 - rank)
+                scores[course_id] += 0.35 * (10 - rank)
 
-        # --------------------------------------------------
-        # 3. User Profile
-        # --------------------------------------------------
-
+        # User profile contribution
         user_data = self.users[
             self.users["user_id"] == user_id
         ]
 
         if not user_data.empty:
-
-            user_interest = user_data.iloc[0]["interest"]
-            user_level = user_data.iloc[0]["learning_level"]
+            user = user_data.iloc[0]
 
             for course_id in candidate_courses:
-
                 course = self.courses[
                     self.courses["course_id"] == course_id
                 ]
@@ -99,68 +88,11 @@ class HybridRecommendation:
 
                 course = course.iloc[0]
 
-                if course["interest_group"] == user_interest:
-                    scores[course_id] += 8
+                if course["interest_group"] == user["interest"]:
+                    scores[course_id] += 1.5
 
-                if course["difficulty"] == user_level:
-                    scores[course_id] += 3
-
-        # --------------------------------------------------
-        # 4. Sequential Recommendation
-        #
-        # Learn which course normally comes immediately
-        # after the user's last completed course.
-        # --------------------------------------------------
-
-        user_history = self.interactions[
-            (self.interactions["user_id"] == user_id)
-            & (self.interactions["completed"] == 1)
-        ].sort_values("sequence")
-
-        if not user_history.empty:
-
-            last_course = user_history.iloc[-1]["course_id"]
-
-            transition_counts = {}
-
-            for other_user in self.interactions["user_id"].unique():
-
-                other_history = self.interactions[
-                    (self.interactions["user_id"] == other_user)
-                    & (self.interactions["completed"] == 1)
-                ].sort_values("sequence")
-
-                course_ids = other_history[
-                    "course_id"
-                ].tolist()
-
-                if last_course not in course_ids:
-                    continue
-
-                position = course_ids.index(last_course)
-
-                # Only learn the immediate next course.
-                if position + 1 < len(course_ids):
-
-                    next_course = course_ids[position + 1]
-
-                    if next_course in scores:
-
-                        transition_counts[next_course] = (
-                            transition_counts.get(
-                                next_course,
-                                0
-                            ) + 1
-                        )
-
-            # Strong sequential signal.
-            for course_id, count in transition_counts.items():
-
-                scores[course_id] += 25 * count
-
-        # --------------------------------------------------
-        # 5. Rank recommendations
-        # --------------------------------------------------
+                if course["difficulty"] == user["learning_level"]:
+                    scores[course_id] += 0.5
 
         ranked_courses = sorted(
             scores.items(),
@@ -180,37 +112,13 @@ if __name__ == "__main__":
 
     BASE_DIR = Path(__file__).resolve().parents[2]
 
-    courses_path = (
-        BASE_DIR
-        / "data"
-        / "processed"
-        / "courses.csv"
-    )
-
-    interactions_path = (
-        BASE_DIR
-        / "data"
-        / "processed"
-        / "interactions.csv"
-    )
-
-    users_path = (
-        BASE_DIR
-        / "data"
-        / "processed"
-        / "users.csv"
-    )
-
     model = HybridRecommendation(
-        str(courses_path),
-        str(interactions_path),
-        str(users_path)
+        str(BASE_DIR / "data" / "processed" / "courses.csv"),
+        str(BASE_DIR / "data" / "processed" / "interactions.csv"),
+        str(BASE_DIR / "data" / "processed" / "users.csv")
     )
 
-    recommendations = model.recommend(
-        "U002",
-        top_n=5
+    print(
+        "Hybrid recommendations for U002:",
+        model.recommend("U002", top_n=5)
     )
-
-    print("Hybrid recommendations for U002:")
-    print(recommendations)

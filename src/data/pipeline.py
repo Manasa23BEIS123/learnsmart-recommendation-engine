@@ -1,3 +1,4 @@
+
 import pandas as pd
 import numpy as np
 from pathlib import Path
@@ -77,10 +78,6 @@ def create_courses():
 def create_learning_paths():
     """
     Define realistic course progression for each interest.
-
-    Each learning path contains 8 courses so that
-    the recommendation model has enough historical
-    data for train/test evaluation.
     """
 
     return {
@@ -143,14 +140,13 @@ def create_learning_paths():
 
 def create_interactions(users, courses):
     """
-    Create synthetic student-course interactions.
+    Generate varied student-course interactions.
 
-    Every student completes 8 courses from their
-    interest-specific learning path.
+    Students mostly follow their interest-specific
+    learning path but can explore other courses.
 
-    Quiz scores are generated realistically and are
-    slightly higher when the course difficulty matches
-    the student's learning level.
+    Some courses remain in progress to simulate
+    realistic learning behaviour.
     """
 
     np.random.seed(42)
@@ -165,43 +161,75 @@ def create_interactions(users, courses):
         interest = user["interest"]
         level = user["learning_level"]
 
-        path = learning_paths[interest]
+        # Get courses from the preferred learning path
+        preferred_path = learning_paths[interest]
 
-        # Every student completes all 8 courses.
-        selected_courses = path[:8]
+        # Select a varied number of preferred courses
+        num_preferred = np.random.randint(4, 7)
 
-        for position, course_id in enumerate(selected_courses):
+        selected_preferred = list(
+            np.random.choice(
+                preferred_path,
+                size=num_preferred,
+                replace=False
+            )
+        )
+
+        # Get courses outside the preferred learning path
+        other_courses = courses[
+            ~courses["course_id"].isin(preferred_path)
+        ]["course_id"].tolist()
+
+        # Select additional exploratory courses
+        num_other = np.random.randint(1, 4)
+
+        selected_other = list(
+            np.random.choice(
+                other_courses,
+                size=num_other,
+                replace=False
+            )
+        )
+
+        # Combine both selections
+        selected_courses = (
+            selected_preferred + selected_other
+        )
+
+        # Randomize course order
+        np.random.shuffle(selected_courses)
+
+        for position, course_id in enumerate(
+            selected_courses,
+            start=1
+        ):
 
             course_info = courses[
                 courses["course_id"] == course_id
             ].iloc[0]
 
-            # Generate a realistic quiz score.
-            quiz_score = np.random.randint(
-                70,
-                91
-            )
+            # Generate quiz score
+            quiz_score = np.random.randint(65, 91)
 
-            # Students perform slightly better
-            # when the course level matches their level.
+            # Slight performance improvement for matching levels
             if course_info["difficulty"] == level:
 
-                quiz_score += np.random.randint(
-                    3,
-                    8
-                )
+                quiz_score += np.random.randint(3, 8)
 
-            quiz_score = min(
-                quiz_score,
-                100
+            quiz_score = min(quiz_score, 100)
+
+            # Generate completion status
+            completed = np.random.choice(
+                [0, 1],
+                p=[0.15, 0.85]
             )
 
             interactions.append([
                 user_id,
                 course_id,
-                1,
+                completed,
                 quiz_score,
-                position + 1
+                position
             ])
 
     return pd.DataFrame(
@@ -217,6 +245,7 @@ def create_interactions(users, courses):
 
 
 def main():
+    """Generate and save all synthetic datasets."""
 
     PROCESSED_DIR.mkdir(
         parents=True,
@@ -232,35 +261,38 @@ def main():
         courses
     )
 
+    # Save users
     users.to_csv(
         PROCESSED_DIR / "users.csv",
         index=False
     )
 
+    # Save courses
     courses.to_csv(
         PROCESSED_DIR / "courses.csv",
         index=False
     )
 
+    # Save interactions
     interactions.to_csv(
         PROCESSED_DIR / "interactions.csv",
         index=False
     )
 
+    print("Synthetic recommendation datasets created successfully!")
+
+    print(f"Users: {len(users)}")
+    print(f"Courses: {len(courses)}")
+    print(f"Interactions: {len(interactions)}")
+
     print(
-        "Synthetic recommendation datasets created successfully!"
+        f"Completed interactions: "
+        f"{interactions['completed'].sum()}"
     )
 
     print(
-        f"Users: {len(users)}"
-    )
-
-    print(
-        f"Courses: {len(courses)}"
-    )
-
-    print(
-        f"Interactions: {len(interactions)}"
+        f"In-progress interactions: "
+        f"{(interactions['completed'] == 0).sum()}"
     )
 
 
